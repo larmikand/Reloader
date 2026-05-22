@@ -115,7 +115,11 @@ func startReloader(cmd *cobra.Command, args []string) {
 	if len(currentNamespace) == 0 {
 		currentNamespace = v1.NamespaceAll
 		isGlobal = true
-		logrus.Warnf("KUBERNETES_NAMESPACE is unset, will detect changes in all namespaces.")
+		if len(options.NamespacesToIgnore) > 0 {
+			logrus.Infof("KUBERNETES_NAMESPACE is unset, watching all namespaces except: %s", strings.Join(options.NamespacesToIgnore, ", "))
+		} else {
+			logrus.Warn("KUBERNETES_NAMESPACE is unset, will detect changes in all namespaces.")
+		}
 	}
 
 	// create the clientset
